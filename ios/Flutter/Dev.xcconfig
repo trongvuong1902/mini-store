@@ -1,0 +1,6 @@
+// Identity of the dev flavor.
+//
+// The suffix keeps dev installable alongside prod, each with its own
+// container - and so its own ObjectBox store and photo directory.
+FLAVOR_APP_NAME = Drinks Dev
+FLAVOR_BUNDLE_SUFFIX = .dev

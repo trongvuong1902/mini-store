@@ -1,0 +1,242 @@
+# Release automation for Office Drinks Manager.
+#
+#   bundle exec fastlane ios beta        -> TestFlight
+#   bundle exec fastlane android beta    -> Firebase App Distribution
+#
+# Both lanes ship the **prod** flavor. Credentials come from fastlane/.env,
+# which fastlane loads automatically and which is not in version control; see
+# .env.example for what belongs in it.
+
+# The bundle identifier and team, read from the Appfile so they are stated once.
+BUNDLE_ID = CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
+TEAM_ID = CredentialsManager::AppfileConfig.try_fetch_value(:team_id)
+
+default_platform(:ios)
+
+# --------------------------------------------------------------------------
+# Helpers
+# --------------------------------------------------------------------------
+
+# The directory holding pubspec.yaml, one level above `fastlane/`.
+#
+# Resolved rather than assumed: fastlane runs `sh` from inside the fastlane
+# folder, so a relative path in a lane means something different from the same
+# path typed in a terminal.
+def project_root
+  @project_root ||= File.expand_path("..", FastlaneCore::FastlaneFolder.path)
+end
+
+# The Flutter command to build with.
+#
+# This repo is set up for fvm, and the plain `flutter`/`dart` on PATH may belong
+# to a different SDK entirely -- a mismatched Dart is what breaks build_runner
+# here, as the README's troubleshooting section records. Prefer fvm when it is
+# installed; override with FLUTTER_BIN to force a specific SDK.
+def flutter_bin
+  @flutter_bin ||= ENV["FLUTTER_BIN"] ||
+                   (FastlaneCore::CommandExecutor.which("fvm") ? "fvm flutter" : "flutter")
+end
+
+# Runs a Flutter command from the project root.
+def flutter(command)
+  sh("cd #{project_root.shellescape} && #{flutter_bin} #{command}")
+end
+
+# `version:` and the build number out of pubspec.yaml, e.g. `1.0.0+1`.
+#
+# The version lives in pubspec.yaml and nowhere else. Repeating it in the
+# Fastfile is exactly how a release ends up labelled with the previous number.
+def pubspec
+  @pubspec ||= begin
+    path = File.join(project_root, "pubspec.yaml")
+    line = File.readlines(path).find { |l| l.start_with?("version:") }
+    UI.user_error!("No `version:` line in #{path}") if line.nil?
+
+    name, build = line.sub("version:", "").strip.split("+")
+    UI.user_error!("Could not read a version from `#{line.strip}`") if name.to_s.empty?
+
+    { version: name, build_number: (build || "1").to_i }
+  end
+end
+
+# Reads a required credential, failing with something actionable.
+def fetch_env(key)
+  value = ENV[key]
+  return value unless value.nil? || value.empty?
+
+  UI.user_error!(
+    "#{key} is not set. Copy fastlane/.env.example to fastlane/.env and fill it in."
+  )
+end
+
+# Resolves a path from .env, which may be relative to the project root.
+def credential_path(key)
+  path = File.expand_path(fetch_env(key), project_root)
+  UI.user_error!("#{key} points at #{path}, which does not exist.") unless File.exist?(path)
+  path
+end
+
+# --------------------------------------------------------------------------
+# Preflight
+# --------------------------------------------------------------------------
+
+desc "Report what is configured, without building or uploading anything"
+lane :doctor do
+  UI.message("Project root:  #{project_root}")
+  UI.message("Flutter:       #{flutter_bin}")
+  UI.message("Version:       #{pubspec[:version]} (pubspec build #{pubspec[:build_number]})")
+  UI.message("Bundle ID:     #{BUNDLE_ID}")
+  UI.message("Team:          #{TEAM_ID}")
+  UI.message("")
+
+  checks = {
+    "iOS: ASC_KEY_ID" => !ENV["ASC_KEY_ID"].to_s.empty?,
+    "iOS: ASC_ISSUER_ID" => !ENV["ASC_ISSUER_ID"].to_s.empty?,
+    "iOS: API key file" => file_from_env("ASC_KEY_PATH"),
+    "Android: FIREBASE_ANDROID_APP_ID" => !ENV["FIREBASE_ANDROID_APP_ID"].to_s.empty?,
+    "Android: service account" => file_from_env("FIREBASE_SERVICE_ACCOUNT"),
+    "Android: release keystore" => File.exist?(File.join(project_root, "android", "key.properties")),
+  }
+
+  checks.each { |label, ok| UI.message("#{ok ? '✓' : '✗'}  #{label}") }
+
+  missing = checks.reject { |_, ok| ok }.keys
+  if missing.empty?
+    UI.success("Ready to ship.")
+  else
+    UI.important("Not ready yet. See fastlane/.env.example and android/key.properties.example.")
+  end
+end
+
+# True when an env var names a file that is actually there. Used only by
+# `doctor`, which reports on every setting rather than failing at the first.
+def file_from_env(key)
+  value = ENV[key]
+  return false if value.nil? || value.empty?
+
+  File.exist?(File.expand_path(value, project_root))
+end
+
+# --------------------------------------------------------------------------
+# iOS
+# --------------------------------------------------------------------------
+
+platform :ios do
+  desc "Build the prod flavor and upload it to TestFlight"
+  desc "Options: build_number (default: one past the latest on TestFlight), changelog"
+  lane :beta do |options|
+    api_key = app_store_connect_api_key(
+      key_id: fetch_env("ASC_KEY_ID"),
+      issuer_id: fetch_env("ASC_ISSUER_ID"),
+      key_filepath: credential_path("ASC_KEY_PATH"),
+    )
+
+    version = pubspec[:version]
+
+    # Asked of TestFlight rather than taken from pubspec.yaml: App Store Connect
+    # rejects a build number it has already seen, so a value fixed in the repo
+    # works exactly once and then fails every upload after it.
+    build_number = options[:build_number] || latest_testflight_build_number(
+      api_key: api_key,
+      app_identifier: BUNDLE_ID,
+      version: version,
+      initial_build_number: 0,
+    ) + 1
+
+    UI.important("Building #{BUNDLE_ID} #{version} (#{build_number}) for TestFlight")
+
+    # Compiles the Dart, assets and plugin registrant into ios/. Signing is left
+    # to build_app below so that fastlane, not Flutter, controls the export.
+    flutter(
+      "build ios --release --flavor prod --no-codesign " \
+      "--build-name=#{version.shellescape} --build-number=#{build_number}"
+    )
+
+    build_app(
+      workspace: File.join(project_root, "ios", "Runner.xcworkspace"),
+      scheme: "prod",
+      configuration: "Release-prod",
+      export_method: "app-store",
+      export_team_id: TEAM_ID,
+      output_directory: File.join(project_root, "build", "ios", "ipa"),
+      output_name: "office-drinks-#{version}-#{build_number}.ipa",
+      # The target signs automatically (CODE_SIGN_STYLE = Automatic), which
+      # means Xcode may need to register the App ID or issue a profile on the
+      # first run. Without this flag it refuses and the archive fails.
+      xcargs: "-allowProvisioningUpdates",
+      clean: false,
+    )
+
+    changelog = options[:changelog]
+
+    upload_to_testflight(
+      api_key: api_key,
+      app_identifier: BUNDLE_ID,
+      # Release notes can only be attached to a build Apple has finished
+      # processing, so waiting earns its cost only when there are notes to
+      # attach. Without them, uploading and exiting is several minutes faster.
+      skip_waiting_for_build_processing: changelog.nil?,
+      changelog: changelog,
+    )
+
+    UI.success("#{version} (#{build_number}) uploaded to TestFlight")
+  end
+end
+
+# --------------------------------------------------------------------------
+# Android
+# --------------------------------------------------------------------------
+
+platform :android do
+  desc "Build the prod flavor and ship it to Firebase App Distribution"
+  desc "Options: build_number (default: pubspec, or $BUILD_NUMBER), release_notes"
+  lane :beta do |options|
+    ensure_release_keystore!
+
+    version = pubspec[:version]
+    build_number = options[:build_number] || ENV["BUILD_NUMBER"] || pubspec[:build_number]
+
+    UI.important("Building #{BUNDLE_ID} #{version} (#{build_number}) for Firebase")
+
+    flutter(
+      "build apk --release --flavor prod " \
+      "--build-name=#{version.shellescape} --build-number=#{build_number}"
+    )
+
+    apk = File.join(
+      project_root, "build", "app", "outputs", "flutter-apk", "app-prod-release.apk"
+    )
+    UI.user_error!("Expected an APK at #{apk}, but it is not there.") unless File.exist?(apk)
+
+    # An APK rather than an App Bundle: testers install this file directly, and
+    # App Distribution only accepts an .aab when the Firebase project is linked
+    # to Google Play.
+    firebase_app_distribution(
+      app: fetch_env("FIREBASE_ANDROID_APP_ID"),
+      service_credentials_file: credential_path("FIREBASE_SERVICE_ACCOUNT"),
+      android_artifact_type: "APK",
+      android_artifact_path: apk,
+      groups: ENV.fetch("FIREBASE_GROUPS", "testers"),
+      release_notes: options[:release_notes] || "#{version} (#{build_number})",
+    )
+
+    UI.success("#{version} (#{build_number}) sent to Firebase App Distribution")
+  end
+end
+
+# Refuses to distribute a debug-signed build.
+#
+# android/app/build.gradle.kts falls back to the debug key when key.properties
+# is absent, so that a fresh clone can still run a release build. That fallback
+# is a local convenience and a trap for a release: the debug keystore lives in
+# ~/.android/ and differs per machine, so testers could not upgrade in place and
+# the next build from another Mac would not install over this one at all.
+def ensure_release_keystore!
+  return if File.exist?(File.join(project_root, "android", "key.properties"))
+
+  UI.user_error!(
+    "android/key.properties is missing, so this build would be signed with the " \
+    "debug key and testers could never upgrade it. Copy " \
+    "android/key.properties.example, fill it in, and try again."
+  )
+end

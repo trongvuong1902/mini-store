@@ -1,0 +1,20 @@
+# Android release signing.
+#
+# Copy to `android/key.properties` and fill in. That file is git-ignored and
+# must stay that way: together with the keystore it is the only thing proving a
+# build is genuinely yours.
+#
+# Create the keystore once, then keep it somewhere you will not lose it. Losing
+# it means testers can never upgrade in place again -- they have to uninstall,
+# and the app data goes with it.
+#
+#   keytool -genkey -v -keystore ~/upload-keystore.jks \
+#     -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#
+# storeFile is resolved relative to the `android/` directory, so an absolute
+# path is usually the least surprising choice.
+
+storeFile=/Users/you/upload-keystore.jks
+storePassword=
+keyAlias=upload
+keyPassword=

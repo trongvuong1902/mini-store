@@ -1,0 +1,58 @@
+name: owner_storage
+description: "Office Drinks Manager - manage office drinks & snacks inventory and sales."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State management (Cubit).
+  flutter_bloc: ^9.1.1
+
+  # Dependency injection.
+  get_it: ^9.2.1
+
+  # Declarative routing.
+  go_router: ^17.4.0
+
+  # Immutable models + JSON.
+  freezed_annotation: ^3.1.0
+  json_annotation: ^4.12.0
+
+  # Local persistence.
+  objectbox: ^5.3.2
+  objectbox_flutter_libs: ^5.3.2
+
+  # Filesystem helpers for locally stored product images.
+  path: ^1.9.1
+  path_provider: ^2.1.6
+
+  # Device capabilities.
+  image_picker: ^1.2.3
+  mobile_scanner: ^7.4.0
+
+  # Formatting. Pinned: flutter_localizations depends on intl 0.20.2 exactly.
+  intl: 0.20.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+  # Code generation.
+  # build_runner is capped below 2.15.2 because 2.15.2+ requires analyzer >=13.3.0
+  # while freezed 3.2.5 and objectbox_generator 5.3.2 both require analyzer <11.0.0.
+  build_runner: '>=2.15.1 <2.15.2'
+  freezed: ^3.2.5
+  json_serializable: ^6.14.1
+  objectbox_generator: ^5.3.2
+
+flutter:
+  uses-material-design: true
+  generate: true

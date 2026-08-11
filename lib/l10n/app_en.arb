@@ -1,0 +1,201 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "Office Drinks Manager",
+  "@appTitle": {
+    "description": "Application title shown in the app bar and task switcher."
+  },
+
+  "productsTitle": "Products",
+  "saleHistoryTitle": "Sale History",
+
+  "dashboardTotalProducts": "Products",
+  "dashboardInventoryValue": "Inventory value",
+  "dashboardPotentialRevenue": "Potential revenue",
+  "dashboardPotentialProfit": "Potential profit",
+
+  "searchHint": "Search by name or barcode",
+  "searchClear": "Clear search",
+
+  "emptyProductsTitle": "No products yet",
+  "emptyProductsMessage": "Tap Add product to scan a barcode and add your first product.",
+  "emptySearchTitle": "No matches",
+  "emptySearchMessage": "No product matches \"{query}\".",
+  "@emptySearchMessage": {
+    "placeholders": {
+      "query": { "type": "String" }
+    }
+  },
+  "emptySalesTitle": "No sales yet",
+  "emptySalesMessage": "Sales are recorded here every time you sell a product.",
+
+  "labelBarcode": "Barcode",
+  "labelName": "Product name",
+  "labelBuyPrice": "Buy price",
+  "labelSellPrice": "Sell price",
+  "labelNotPriced": "Not priced",
+  "actionSetPrice": "Set price",
+  "dialogSetPriceTitle": "Set sell price",
+  "dashboardUnpriced": "{count, plural, =1{1 product needs a price} other{{count} products need a price}}",
+  "@dashboardUnpriced": {
+    "description": "Dashboard note when some products have no sell price yet.",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "labelQuantity": "Quantity",
+  "labelProfit": "Profit",
+  "labelQuantityShort": "Qty",
+  "labelNoBarcode": "No barcode",
+  "labelInStock": "In stock",
+  "labelMarkupPercent": "Markup",
+  "labelInputDate": "Input date",
+  "labelAverageCost": "Average cost",
+  "sectionBatches": "Batches",
+
+  "badgeLowStock": "Low stock",
+  "badgeOutOfStock": "Out of stock",
+  "badgeBatchCount": "{count} batches",
+  "@badgeBatchCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "actionSell": "Selling",
+  "actionUndo": "Undo",
+  "actionAddProduct": "Add product",
+  "actionAddBatch": "Add batch",
+  "actionEditBatch": "Edit batch",
+  "actionAddScannedProduct": "Add this product",
+  "actionDecreaseQuantity": "Decrease quantity",
+  "actionIncreaseQuantity": "Increase quantity",
+  "actionEditProduct": "Edit product",
+  "actionSave": "Save",
+  "actionCancel": "Cancel",
+  "actionDelete": "Delete",
+  "actionRetry": "Retry",
+  "actionClose": "Close",
+  "actionOk": "OK",
+  "actionScanBarcode": "Scan barcode",
+  "actionRescan": "Scan again",
+  "actionEnterManually": "Enter without scanning",
+  "actionOpenExisting": "Open existing product",
+  "actionTakePhoto": "Take photo",
+  "actionChooseFromGallery": "Choose from gallery",
+  "actionRemovePhoto": "Remove photo",
+  "actionAddPhoto": "Add photo",
+  "actionChangePhoto": "Change photo",
+  "actionViewSaleHistory": "Sale history",
+
+  "sheetPhotoSourceTitle": "Product photo",
+
+  "dialogSellTitle": "Sell {name}",
+  "@dialogSellTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "dialogSellListPrice": "List price",
+  "dialogSellUnitPrice": "Price per item",
+  "dialogSellChooseBatch": "Which batch?",
+  "formExistingBatches": "Already in stock",
+  "batchSummary": "{date} · buy {price} · qty {quantity}",
+  "@batchSummary": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "price": { "type": "String" },
+      "quantity": { "type": "int" }
+    }
+  },
+  "dialogSellTotal": "Total",
+
+  "dialogUndoTitle": "Undo this sale?",
+  "dialogUndoMessage": "{quantity} × \"{name}\" will be returned to stock and the sale removed from the history.",
+  "@dialogUndoMessage": {
+    "placeholders": {
+      "quantity": { "type": "int" },
+      "name": { "type": "String" }
+    }
+  },
+
+  "dialogDeleteBatchTitle": "Delete this batch?",
+  "dialogDeleteBatchMessage": "{quantity} units bought on {date} will be removed.",
+  "@dialogDeleteBatchMessage": {
+    "placeholders": {
+      "quantity": { "type": "int" },
+      "date": { "type": "String" }
+    }
+  },
+
+  "dialogDeleteTitle": "Delete product?",
+  "dialogDeleteMessage": "\"{name}\" will be removed from your inventory. Past sales are kept in the history.",
+  "@dialogDeleteMessage": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "validationNameRequired": "Product name is required.",
+  "validationNumberInvalid": "Enter a valid number.",
+  "validationBuyPricePositive": "Buy price must be greater than 0.",
+  "validationSellPriceGreaterThanBuy": "Sell price must be greater than the buy price.",
+  "validationQuantityNonNegative": "Quantity cannot be negative.",
+  "validationMarkupPositive": "Markup must be greater than 0.",
+
+  "snackProductSaved": "Product saved.",
+  "snackProductDeleted": "\"{name}\" deleted.",
+  "@snackProductDeleted": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "snackSaleRecorded": "Sold {quantity} × {name}.",
+  "@snackSaleRecorded": {
+    "placeholders": {
+      "quantity": { "type": "int" },
+      "name": { "type": "String" }
+    }
+  },
+  "snackBarcodeExists": "\"{name}\" already uses this barcode.",
+  "@snackBarcodeExists": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "snackSaleUndone": "Sale of {name} undone.",
+  "@snackSaleUndone": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "errorDatabaseTitle": "Database unavailable",
+  "errorDatabaseMessage": "The local database could not be opened. Free up some storage and try again.",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorOutOfStock": "This product is out of stock.",
+  "errorNotPriced": "Set a sell price before selling this product.",
+  "errorProductNotFound": "This product no longer exists.",
+  "errorBatchNotFound": "This batch no longer exists.",
+  "errorLastBatch": "A product needs at least one batch.",
+
+  "errorCameraPermissionTitle": "Camera access needed",
+  "errorCameraPermissionMessage": "Allow camera access in your device settings to scan barcodes and take product photos.",
+  "errorPhotoPermissionTitle": "Photo access needed",
+  "errorPhotoPermissionMessage": "Allow photo library access in your device settings to pick a product photo.",
+  "errorScannerUnsupportedTitle": "Scanning unavailable",
+  "errorScannerUnsupportedMessage": "This device does not support barcode scanning. You can still enter the barcode by hand.",
+  "errorCameraUnavailable": "The camera is currently unavailable.",
+  "errorImagePickerBusy": "Another photo request is already in progress.",
+  "errorImageSaveFailed": "The photo could not be saved.",
+
+  "scannerHint": "Point the camera at the product barcode.",
+  "scannerToggleTorch": "Toggle flashlight",
+  "scannerSwitchCamera": "Switch camera",
+
+  "saleQuantityAndUnitPrice": "{quantity} × {price}",
+  "@saleQuantityAndUnitPrice": {
+    "placeholders": {
+      "quantity": { "type": "int" },
+      "price": { "type": "String" }
+    }
+  }
+}

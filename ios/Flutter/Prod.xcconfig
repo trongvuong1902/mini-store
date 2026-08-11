@@ -1,0 +1,3 @@
+// Identity of the prod flavor: the app as shipped, with no id suffix.
+FLAVOR_APP_NAME = Office Drinks Manager
+FLAVOR_BUNDLE_SUFFIX =

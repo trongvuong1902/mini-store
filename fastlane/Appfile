@@ -1,0 +1,15 @@
+# The single source of truth for the app's identity. The Fastfile reads these
+# rather than repeating the strings, so they cannot drift apart.
+#
+# This must match `PRODUCT_BUNDLE_IDENTIFIER` in the iOS project's prod
+# configuration and `applicationId` in android/app/build.gradle.kts, and it must
+# match an app record that already exists in App Store Connect.
+
+app_identifier("ink.tb.officedrinks")
+
+# The Apple Developer team the app is signed by. Xcode's automatic signing uses
+# the same value from DEVELOPMENT_TEAM in project.pbxproj.
+team_id("53222XWBPJ")
+
+# No apple_id here on purpose: authentication goes through an App Store Connect
+# API key instead, configured in .env. See .env.example.
